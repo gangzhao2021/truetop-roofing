@@ -1,4 +1,4 @@
-import { Phone, Mail, Shield, Award, Clock, CheckCircle, ArrowRight, Home, Hammer, Wrench, Tool, Droplets, Square, Sun, Wind, Snowflake } from 'lucide-react';
+import { Phone, Mail, Shield, Award, Clock, CheckCircle, ArrowRight, Home, Hammer, Wrench, Settings, Droplets, Square, Sun, Wind, Snowflake } from 'lucide-react';
 import { useState } from 'react';
 import logo from '../imports/image-1.png';
 import roofBg from '../imports/image-5.png';
@@ -207,7 +207,7 @@ export default function App() {
     }
   };
 
-  const serviceIcons = [Home, Hammer, Wrench, Tool, Droplets, Square, Sun, Wind, Snowflake];
+  const serviceIcons = [Home, Hammer, Wrench, Settings, Droplets, Square, Sun, Wind, Snowflake];
   const advantageIcons = [Shield, Award, Clock, CheckCircle];
 
   return (
