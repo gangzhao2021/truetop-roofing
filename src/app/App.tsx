@@ -43,15 +43,14 @@ export default function App() {
         title: '我们的服务',
         subtitle: '全方位专业屋顶解决方案',
         items: [
-          { title: '屋顶沥青瓦安装与维修', description: '专业安装和维修各类沥青瓦屋顶' },
-          { title: '金属屋顶安装与维修', description: '耐用美观的金属屋顶解决方案' },
-          { title: '平顶屋顶维修与保养', description: '专业平顶防水和维护服务' },
-          { title: '屋顶维修与服务', description: '快速响应各类屋顶维修需求' },
-          { title: '檐底板与排水槽服务', description: '安装维修檐底板和排水系统' },
-          { title: '外墙板 / 外墙挂板', description: '提升房屋外观和保护性能' },
-          { title: '天窗安装与更换', description: '增加采光，改善室内环境' },
-          { title: '阁楼吹入式保温棉', description: '节能保温，降低能源成本' },
-          { title: '冰坝处理与屋顶积雪清理', description: '冬季屋顶维护和安全保障' }
+          { title: '屋顶沥青瓦' },
+          { title: '金属屋顶' },
+          { title: '平顶屋顶' },
+          { title: '檐底板与排水槽' },
+          { title: '外墙挂板' },
+          { title: '天窗安装' },
+          { title: '阁楼保温' },
+          { title: '屋顶积雪清理' }
         ]
       },
       whyUs: {
@@ -116,15 +115,14 @@ export default function App() {
         title: 'Our Services',
         subtitle: 'Comprehensive roofing solutions',
         items: [
-          { title: 'Roof Shingles Installation & Repair', description: 'Professional asphalt shingle roofing services' },
-          { title: 'Metal Roof Installation & Repair', description: 'Durable and attractive metal roofing solutions' },
-          { title: 'Flat Roof Repair & Maintenance', description: 'Expert flat roof waterproofing and care' },
-          { title: 'Roofing Repair & Service', description: 'Fast response to all roofing repair needs' },
-          { title: 'Soffits & Eavestroughs Service', description: 'Installation and repair of soffits and gutters' },
-          { title: 'Siding', description: 'Enhance appearance and protect your home' },
-          { title: 'Skylight Installation & Replacement', description: 'Increase natural light and improve ambiance' },
-          { title: 'Blown-In Attic Insulation', description: 'Energy-efficient insulation solutions' },
-          { title: 'Ice Damming & Rooftop Snow Removal', description: 'Winter roof maintenance and safety' }
+          { title: 'Roof Shingles' },
+          { title: 'Metal Roofing' },
+          { title: 'Flat Roofing' },
+          { title: 'Soffits & Eavestroughs' },
+          { title: 'Siding' },
+          { title: 'Skylight Installation' },
+          { title: 'Attic Insulation' },
+          { title: 'Snow Removal' }
         ]
       },
       whyUs: {
@@ -207,7 +205,7 @@ export default function App() {
     }
   };
 
-  const serviceIcons = [Home, Hammer, Wrench, Settings, Droplets, Square, Sun, Wind, Snowflake];
+  const serviceIcons = [Home, Hammer, Wrench, Droplets, Square, Sun, Wind, Snowflake];
   const advantageIcons = [Shield, Award, Clock, CheckCircle];
 
   return (
@@ -373,7 +371,7 @@ export default function App() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">{t[language].services.title}</h2>
             <p className="text-lg text-gray-600">{t[language].services.subtitle}</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             {t[language].services.items.map((service, index) => {
               const Icon = serviceIcons[index];
               return (
@@ -381,8 +379,7 @@ export default function App() {
                   <div className="w-16 h-16 lg:w-20 lg:h-20 bg-sky-500 rounded-full flex items-center justify-center mb-4 lg:mb-6 mx-auto group-hover:scale-110 group-hover:shadow-2xl group-hover:shadow-sky-500/30 transition-all duration-300">
                     <Icon className="w-8 h-8 lg:w-10 lg:h-10 text-white" />
                   </div>
-                  <h3 className="text-base lg:text-xl font-bold text-gray-900 mb-2 lg:mb-3">{service.title}</h3>
-                  <p className="text-sm lg:text-base text-gray-600 leading-relaxed">{service.description}</p>
+                  <h3 className="text-base lg:text-xl font-bold text-gray-900">{service.title}</h3>
                 </div>
               );
             })}
