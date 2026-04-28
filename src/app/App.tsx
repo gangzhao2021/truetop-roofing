@@ -525,7 +525,7 @@ export default function App() {
                 <img src={logo} alt="Logo" className="h-12" />
                 <div>
                   <p className="font-bold text-lg">TRUETOP ROOFING</p>
-                  <p className="text-sm text-sky-400">TRUE QUALITY, TOP PROTECTION</p>
+                  <p className="text-sm text-sky-400">TRUE QUALITY,<br />TOP PROTECTION</p>
                 </div>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed">
