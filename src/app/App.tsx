@@ -57,7 +57,7 @@ export default function App() {
         title: '为什么选择我们',
         subtitle: '专业 · 可靠 · 值得信赖',
         items: [
-          { title: '质量保证', description: '使用优质材料，工程质量终身保障' },
+          { title: '质量保证', description: '严格选材用料扎实，保证质量' },
           { title: '专业团队', description: '10年以上行业经验，持证上岗' },
           { title: '快速响应', description: '24小时紧急服务，及时解决问题' },
           { title: '价格透明', description: '免费上门报价，无隐藏费用' }
@@ -129,7 +129,7 @@ export default function App() {
         title: 'Why Choose Us',
         subtitle: 'Professional · Reliable · Trustworthy',
         items: [
-          { title: 'Quality Guarantee', description: 'Premium materials with lifetime warranty' },
+          { title: 'Quality Guarantee', description: 'Carefully selected materials, solid workmanship, quality guaranteed' },
           { title: 'Expert Team', description: '10+ years experience, licensed professionals' },
           { title: 'Fast Response', description: '24/7 emergency service available' },
           { title: 'Transparent Pricing', description: 'Free estimates, no hidden fees' }
