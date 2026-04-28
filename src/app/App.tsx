@@ -1,4 +1,4 @@
-import { Phone, Mail, Shield, Award, Clock, CheckCircle, ArrowRight, Home, Layers, Warehouse, Settings, Droplets, PanelTop, SquareStack, Thermometer, Snowflake } from 'lucide-react';
+import { Phone, Mail, Shield, Award, Clock, CheckCircle, ArrowRight, Home, Layers, Warehouse, Settings, Droplets, SquareDashedBottom, Grid3x3, Thermometer, Snowflake } from 'lucide-react';
 import { useState } from 'react';
 import logo from '../imports/image-1.png';
 import roofBg from '../imports/image-5.png';
@@ -47,7 +47,7 @@ export default function App() {
           { title: '金属屋顶' },
           { title: '平顶屋顶' },
           { title: '檐底板与排水槽' },
-          { title: '外墙挂板' },
+          { title: '外墙壁板' },
           { title: '天窗安装' },
           { title: '阁楼保温' },
           { title: '屋顶积雪清理' }
@@ -205,7 +205,7 @@ export default function App() {
     }
   };
 
-  const serviceIcons = [Home, Layers, Warehouse, Droplets, SquareStack, PanelTop, Thermometer, Snowflake];
+  const serviceIcons = [Home, Layers, Warehouse, Droplets, Grid3x3, SquareDashedBottom, Thermometer, Snowflake];
   const advantageIcons = [Shield, Award, Clock, CheckCircle];
 
   return (
