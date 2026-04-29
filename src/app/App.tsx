@@ -5,6 +5,8 @@ import roofBg from '../imports/image-5.png';
 import gallery1 from '../imports/0.jpg';
 import gallery2 from '../imports/1.jpg';
 import gallery3 from '../imports/2.jpg';
+import wechatQR from '../../qr_code/wechat.png';
+import whatsappQR from '../../qr_code/whatsapp.png';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
 
 type Language = 'zh' | 'en';
@@ -76,6 +78,9 @@ export default function App() {
         email: '邮箱',
         serviceArea: '服务区域：加拿大多伦多地区 80公里范围内',
         hours: '营业时间：周一至周六 8:00-18:00',
+        qrCode: '扫码联系我们',
+        wechat: '微信',
+        whatsapp: 'WhatsApp',
         form: {
           title: '在线咨询',
           name: '姓名',
@@ -148,6 +153,9 @@ export default function App() {
         email: 'Email',
         serviceArea: 'Service Area: Within 80km of Toronto, Canada',
         hours: 'Hours: Monday - Saturday 8:00-18:00',
+        qrCode: 'Scan to Contact',
+        wechat: 'WeChat',
+        whatsapp: 'WhatsApp',
         form: {
           title: 'Send Message',
           name: 'Name',
@@ -466,6 +474,23 @@ export default function App() {
                   <div className="pt-6 border-t border-white/20">
                     <p className="text-sm text-sky-100 mb-3">{t[language].contact.serviceArea}</p>
                     <p className="text-sm text-sky-100">{t[language].contact.hours}</p>
+                  </div>
+                  <div className="pt-6 border-t border-white/20">
+                    <h4 className="font-bold mb-4">{t[language].contact.qrCode}</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="text-center">
+                        <div className="bg-white p-3 rounded-lg mb-2 inline-block">
+                          <img src={wechatQR} alt="WeChat QR Code" className="w-24 h-24" />
+                        </div>
+                        <p className="text-sm text-sky-100">{t[language].contact.wechat}</p>
+                      </div>
+                      <div className="text-center">
+                        <div className="bg-white p-3 rounded-lg mb-2 inline-block">
+                          <img src={whatsappQR} alt="WhatsApp QR Code" className="w-24 h-24" />
+                        </div>
+                        <p className="text-sm text-sky-100">{t[language].contact.whatsapp}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
