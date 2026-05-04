@@ -1,6 +1,7 @@
 import { Hono } from "npm:hono";
 import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as kv from "./kv_store.tsx";
 const app = new Hono();
 
@@ -27,8 +28,11 @@ app.get("/make-server-fc884719/health", (c) => {
 // Contact form submission endpoint
 app.post("/make-server-fc884719/contact", async (c) => {
   try {
-    const body = await c.req.json();
-    const { name, phone, email, message } = body;
+    const formData = await c.req.formData();
+    const name = formData.get('name') as string;
+    const phone = formData.get('phone') as string;
+    const email = formData.get('email') as string;
+    const message = formData.get('message') as string;
 
     // Validate required fields
     if (!name || !phone || !message) {
@@ -39,6 +43,54 @@ app.post("/make-server-fc884719/contact", async (c) => {
     const timestamp = Date.now();
     const id = `contact_${timestamp}`;
 
+    // Handle image uploads
+    const imageUrls: string[] = [];
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    );
+
+    const bucketName = 'make-fc884719-contact-images';
+
+    // Create bucket if it doesn't exist
+    const { data: buckets } = await supabase.storage.listBuckets();
+    const bucketExists = buckets?.some(bucket => bucket.name === bucketName);
+    if (!bucketExists) {
+      await supabase.storage.createBucket(bucketName, { public: false });
+      console.log(`Created bucket: ${bucketName}`);
+    }
+
+    // Upload images
+    for (let i = 0; i < 5; i++) {
+      const image = formData.get(`image${i}`) as File;
+      if (image) {
+        const fileExt = image.name.split('.').pop();
+        const fileName = `${id}_${i}.${fileExt}`;
+        const filePath = `${id}/${fileName}`;
+
+        const arrayBuffer = await image.arrayBuffer();
+        const { error: uploadError } = await supabase.storage
+          .from(bucketName)
+          .upload(filePath, arrayBuffer, {
+            contentType: image.type,
+          });
+
+        if (uploadError) {
+          console.error(`Error uploading image ${i}:`, uploadError);
+        } else {
+          // Generate signed URL valid for 7 days
+          const { data: signedUrlData } = await supabase.storage
+            .from(bucketName)
+            .createSignedUrl(filePath, 604800);
+
+          if (signedUrlData?.signedUrl) {
+            imageUrls.push(signedUrlData.signedUrl);
+            console.log(`Uploaded image ${i}: ${fileName}`);
+          }
+        }
+      }
+    }
+
     // Store in database
     const contactData = {
       id,
@@ -46,6 +98,7 @@ app.post("/make-server-fc884719/contact", async (c) => {
       phone,
       email: email || '',
       message,
+      imageUrls,
       submittedAt: new Date().toISOString(),
     };
 
@@ -106,6 +159,20 @@ app.post("/make-server-fc884719/contact", async (c) => {
                       <span class="label">💬 客户留言</span>
                       <p style="margin: 10px 0 0 0; white-space: pre-wrap;">${message}</p>
                     </div>
+                    ${imageUrls.length > 0 ? `
+                    <div class="info-row">
+                      <span class="label">📷 客户上传的图片 (${imageUrls.length}张)</span>
+                      <div style="margin-top: 10px;">
+                        ${imageUrls.map((url, idx) => `
+                          <div style="margin-bottom: 10px;">
+                            <a href="${url}" style="color: #0ea5e9; text-decoration: none;" target="_blank">
+                              📎 查看图片 ${idx + 1}
+                            </a>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                    ` : ''}
                     <div class="footer">
                       <p>此邮件由 TrueTop Roofing 官网自动发送</p>
                     </div>

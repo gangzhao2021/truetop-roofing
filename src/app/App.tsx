@@ -19,6 +19,7 @@ export default function App() {
     email: '',
     message: ''
   });
+  const [images, setImages] = useState<File[]>([]);
   const [showSuccess, setShowSuccess] = useState(false);
 
   const toggleLanguage = () => {
@@ -76,8 +77,7 @@ export default function App() {
         info: '联系方式',
         phone: '电话',
         email: '邮箱',
-        serviceArea: '服务区域：加拿大多伦多地区 80公里范围内',
-        hours: '营业时间：周一至周六 8:00-18:00',
+        serviceArea: '服务区域：加拿大多伦多地区 200公里范围内',
         qrCode: '扫码联系我们',
         wechat: '微信',
         whatsapp: 'WhatsApp',
@@ -91,6 +91,10 @@ export default function App() {
           emailPlaceholder: '您的邮箱（可选）',
           message: '留言',
           messagePlaceholder: '请描述您的需求...',
+          images: '上传图片',
+          imagesHelper: '最多上传5张图片，方便我们了解情况并报价（可选）',
+          chooseFiles: '选择文件',
+          noFileChosen: '未选择文件',
           submit: '发送消息',
           success: '感谢您的咨询！我们会尽快与您联系。'
         }
@@ -151,8 +155,7 @@ export default function App() {
         info: 'Contact',
         phone: 'Phone',
         email: 'Email',
-        serviceArea: 'Service Area: Within 80km of Toronto, Canada',
-        hours: 'Hours: Monday - Saturday 8:00-18:00',
+        serviceArea: 'Service Area: Within 200km of Toronto, Canada',
         qrCode: 'Scan to Contact',
         wechat: 'WeChat',
         whatsapp: 'WhatsApp',
@@ -166,6 +169,10 @@ export default function App() {
           emailPlaceholder: 'Your email (optional)',
           message: 'Message',
           messagePlaceholder: 'Tell us about your project...',
+          images: 'Upload Images',
+          imagesHelper: 'Upload up to 5 images to help us understand and quote (optional)',
+          chooseFiles: 'Choose Files',
+          noFileChosen: 'No file chosen',
           submit: 'Send Message',
           success: 'Thank you! We will contact you soon.'
         }
@@ -186,13 +193,22 @@ export default function App() {
     setIsSubmitting(true);
 
     try {
+      const formDataToSend = new FormData();
+      formDataToSend.append('name', formData.name);
+      formDataToSend.append('phone', formData.phone);
+      formDataToSend.append('email', formData.email);
+      formDataToSend.append('message', formData.message);
+
+      images.forEach((image, index) => {
+        formDataToSend.append(`image${index}`, image);
+      });
+
       const response = await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-fc884719/contact`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${publicAnonKey}`,
         },
-        body: JSON.stringify(formData),
+        body: formDataToSend,
       });
 
       const data = await response.json();
@@ -200,6 +216,7 @@ export default function App() {
       if (response.ok) {
         setShowSuccess(true);
         setFormData({ name: '', phone: '', email: '', message: '' });
+        setImages([]);
         setTimeout(() => setShowSuccess(false), 5000);
       } else {
         console.error('Form submission error:', data);
@@ -472,8 +489,7 @@ export default function App() {
                     </div>
                   </div>
                   <div className="pt-6 border-t border-white/20">
-                    <p className="text-sm text-sky-100 mb-3">{t[language].contact.serviceArea}</p>
-                    <p className="text-sm text-sky-100">{t[language].contact.hours}</p>
+                    <p className="text-sm text-sky-100">{t[language].contact.serviceArea}</p>
                   </div>
                   <div className="pt-6 border-t border-white/20">
                     <h4 className="font-bold mb-4">{t[language].contact.qrCode}</h4>
@@ -528,6 +544,54 @@ export default function App() {
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent resize-none transition"
                   placeholder={t[language].contact.form.messagePlaceholder}
                 />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t[language].contact.form.images}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="file-upload"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length > 5) {
+                          alert(language === 'zh' ? '最多只能上传5张图片' : 'Maximum 5 images allowed');
+                          e.target.value = '';
+                          return;
+                        }
+                        setImages(files);
+                      }}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="file-upload"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-between cursor-pointer hover:bg-gray-100 transition"
+                    >
+                      <span className="text-sm text-gray-700">
+                        {images.length > 0
+                          ? `${images.length} ${language === 'zh' ? '张图片已选择' : 'image(s) selected'}`
+                          : t[language].contact.form.noFileChosen
+                        }
+                      </span>
+                      <span className="px-4 py-2 bg-sky-500 text-white text-sm font-semibold rounded-md hover:bg-sky-600 transition">
+                        {t[language].contact.form.chooseFiles}
+                      </span>
+                    </label>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">{t[language].contact.form.imagesHelper}</p>
+                  {images.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {images.map((img, idx) => (
+                        <div key={idx} className="text-xs bg-sky-50 text-sky-700 px-2 py-1 rounded flex items-center gap-1">
+                          <span>📷</span>
+                          <span>{img.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <button
                   type="submit"
                   disabled={isSubmitting}
