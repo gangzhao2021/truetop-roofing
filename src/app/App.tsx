@@ -7,9 +7,37 @@ import gallery2 from '../imports/1.jpg';
 import gallery3 from '../imports/2.jpg';
 import wechatQR from '../../qr_code/wechat.png';
 import whatsappQR from '../../qr_code/whatsapp.png';
-import { projectId, publicAnonKey } from '/utils/supabase/info';
 
 type Language = 'zh' | 'en';
+
+const MAX_IMAGE_COUNT = 5;
+const MAX_TOTAL_IMAGE_BYTES = 3 * 1024 * 1024;
+
+type EmailAttachment = {
+  filename: string;
+  content: string;
+  contentType: string;
+};
+
+function readFileAsAttachment(file: File): Promise<EmailAttachment> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const content = result.includes(',') ? result.split(',')[1] : result;
+
+      resolve({
+        filename: file.name,
+        content,
+        contentType: file.type || 'application/octet-stream',
+      });
+    };
+
+    reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('zh');
@@ -92,7 +120,7 @@ export default function App() {
           message: '留言',
           messagePlaceholder: '请描述您的需求...',
           images: '上传图片',
-          imagesHelper: '最多上传5张图片，方便我们了解情况并报价（可选）',
+          imagesHelper: '最多上传5张图片，总大小不超过3MB（可选）',
           chooseFiles: '选择文件',
           noFileChosen: '未选择文件',
           submit: '发送消息',
@@ -170,7 +198,7 @@ export default function App() {
           message: 'Message',
           messagePlaceholder: 'Tell us about your project...',
           images: 'Upload Images',
-          imagesHelper: 'Upload up to 5 images to help us understand and quote (optional)',
+          imagesHelper: 'Upload up to 5 images, 3MB total (optional)',
           chooseFiles: 'Choose Files',
           noFileChosen: 'No file chosen',
           submit: 'Send Message',
@@ -193,25 +221,20 @@ export default function App() {
     setIsSubmitting(true);
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('phone', formData.phone);
-      formDataToSend.append('email', formData.email);
-      formDataToSend.append('message', formData.message);
+      const attachments = await Promise.all(images.map(readFileAsAttachment));
 
-      images.forEach((image, index) => {
-        formDataToSend.append(`image${index}`, image);
-      });
-
-      const response = await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-fc884719/contact`, {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${publicAnonKey}`,
+          'Content-Type': 'application/json',
         },
-        body: formDataToSend,
+        body: JSON.stringify({
+          ...formData,
+          attachments,
+        }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
         setShowSuccess(true);
@@ -556,8 +579,14 @@ export default function App() {
                       multiple
                       onChange={(e) => {
                         const files = Array.from(e.target.files || []);
-                        if (files.length > 5) {
+                        if (files.length > MAX_IMAGE_COUNT) {
                           alert(language === 'zh' ? '最多只能上传5张图片' : 'Maximum 5 images allowed');
+                          e.target.value = '';
+                          return;
+                        }
+                        const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+                        if (totalBytes > MAX_TOTAL_IMAGE_BYTES) {
+                          alert(language === 'zh' ? '图片总大小不能超过3MB' : 'Images must be 3MB total or less');
                           e.target.value = '';
                           return;
                         }

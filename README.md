@@ -40,7 +40,13 @@ vercel
 
 表单提交会发送邮件到：`gangzhao2021@gmail.com`
 
-使用 Resend API 服务，API Key 已配置在服务器代码中。
+使用 Vercel Function (`/api/contact`) 调用 Resend API 服务。
+
+需要在 Vercel 项目环境变量中配置：
+
+- `RESEND_API_KEY`
+- `CONTACT_TO_EMAIL`
+- `CONTACT_FROM_EMAIL`
 
 ## 🛠️ 本地开发
 
@@ -67,7 +73,7 @@ pnpm build
 - TypeScript
 - Tailwind CSS v4
 - Vite
-- Supabase (后端)
+- Vercel Functions (后端)
 - Resend (邮件服务)
 
 ---
