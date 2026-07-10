@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://truetop-roofing.vercel.app/sitemap.xml
